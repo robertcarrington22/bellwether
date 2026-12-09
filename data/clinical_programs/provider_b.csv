@@ -1,0 +1,4 @@
+domain,name,email,status
+harbor-college.example,Priya Nair,priya.nair@harbor-college.example,verified
+ashford-u.example,Lena Ortiz,lena.ortiz@ashford-u.example,verified
+bayside-u.example,Ali Ramos,ali@bayside-u.example,catch_all

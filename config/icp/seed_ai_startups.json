@@ -1,0 +1,110 @@
+{
+  "name": "Seed to Series B AI startups hiring a first GTM lead",
+  "description": "NYC AI-native companies that raised in the last 90 days and have an open first GTM, growth, or sales hire.",
+  "thesis": "Fresh money plus an open first GTM seat means urgency and no process yet.",
+  "signals": {
+    "recent_raise": {
+      "label": "recent funding round",
+      "keywords": [
+        "raised",
+        "seed round",
+        "series a",
+        "series b",
+        "led by"
+      ]
+    },
+    "first_gtm_req": {
+      "label": "first GTM hire opening",
+      "keywords": [
+        "founding account executive",
+        "first sales hire",
+        "founding gtm",
+        "head of growth",
+        "growth lead"
+      ]
+    }
+  },
+  "screen": {
+    "min_size": 5,
+    "require_signal": true
+  },
+  "research": {
+    "question": "Does the company say anything about outbound, pipeline, or how it finds customers today? Return the verbatim sentence and the URL, or return nothing.",
+    "keywords": [
+      "pipeline",
+      "outbound",
+      "design partners",
+      "waitlist",
+      "customers include"
+    ],
+    "online_keywords": []
+  },
+  "buyer_titles": [
+    "CEO",
+    "Co-Founder",
+    "COO",
+    "Head of Growth"
+  ],
+  "rubric": [
+    {
+      "name": "signal_present",
+      "field": "signal_type",
+      "test": "nonempty",
+      "points": 40,
+      "why": "The raise or the open seat is the reason to write."
+    },
+    {
+      "name": "signal_recent",
+      "field": "signal_age_days",
+      "test": "lt",
+      "value": 90,
+      "points": 20,
+      "why": "Post-raise urgency fades after a quarter."
+    },
+    {
+      "name": "small_team",
+      "field": "size",
+      "test": "lte",
+      "value": 60,
+      "points": 10,
+      "why": "Small enough that the first GTM hire is still open."
+    },
+    {
+      "name": "verified_buyer",
+      "field": "email_status",
+      "test": "eq",
+      "value": "verified",
+      "points": 15,
+      "why": "Founders are reachable or they are not."
+    },
+    {
+      "name": "cited_interest",
+      "field": "research_quote",
+      "test": "nonempty",
+      "points": 15,
+      "why": "They wrote about pipeline themselves."
+    }
+  ],
+  "suppress": [
+    {
+      "reason": "already in conversation",
+      "field": "crm_match",
+      "test": "nonempty"
+    },
+    {
+      "reason": "no verified email after waterfall",
+      "field": "email_status",
+      "test": "ne",
+      "value": "verified"
+    }
+  ],
+  "tiers": {
+    "A": 70,
+    "B": 45
+  },
+  "copy": {
+    "quote_line": "You wrote about {quote_topic} on your site, which is the part I like building.",
+    "signal_line": "Saw the {signal_label} at {account}; that is usually when the outbound system gets built.",
+    "body": "Hi {first_name},\n\n{opening_line}\n\nI build signal-triggered outbound systems and would like to show you one in 10 minutes. Open to it?\n\n{sender}"
+  }
+}

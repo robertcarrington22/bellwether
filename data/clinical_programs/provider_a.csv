@@ -1,0 +1,9 @@
+domain,name,email,status
+northfield-state.example,Dana Whitaker,dwhitaker@northfield-state.example,verified
+harbor-college.example,Priya Nair,pnair@harbor-college.example,catch_all
+ridgeview-u.example,Marcus Hale,mhale@ridgeview-u.example,verified
+ashford-u.example,Lena Ortiz,lortiz@ashford-u.example,invalid
+coastal-tech.example,Ray Bishop,rbishop@coastal-tech.example,verified
+granite-u.example,Owen Price,oprice@granite-u.example,verified
+bayside-u.example,Ali Ramos,aramos@bayside-u.example,catch_all
+oakmont.example,Ivy Chen,ichen@oakmont.example,verified

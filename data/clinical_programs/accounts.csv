@@ -1,0 +1,16 @@
+account,domain,size
+Northfield State University,northfield-state.example,220
+Harbor College,harbor-college.example,140
+Ridgeview University,ridgeview-u.example,80
+Lakeshore University,lakeshore-u.example,300
+Pinecrest University,pinecrest.example,120
+Ashford University,https://www.Ashford-U.example/,90
+Ashford University (dup),ashford-u.example,90
+Coastal Tech,coastal-tech.example,60
+Meridian University,meridian-u.example,40
+Valley State University,valley-state.example,150
+Granite University,granite-u.example,110
+Summit College,summit-college.example,70
+Bayside University,bayside-u.example,100
+Oakmont College,oakmont.example,55
+Crestwood University,crestwood.example,130

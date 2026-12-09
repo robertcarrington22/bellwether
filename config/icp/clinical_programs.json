@@ -1,0 +1,48 @@
+{
+  "name": "Graduate clinical training programs",
+  "description": "US graduate programs in counseling, clinical psychology, social work, and marriage and family therapy that must place students into supervised clinical hours.",
+  "thesis": "A program that posts for a placement coordinator, launches an online track, hires a new training director, or enters an accreditation self-study is publicly telling you it is short on supervised clinical hours.",
+  "signals": {
+    "placement_coordinator_req": {
+      "label": "clinical placement coordinator opening",
+      "keywords": ["placement coordinator", "field education coordinator", "practicum coordinator", "clinical placement specialist"]
+    },
+    "new_online_track": {
+      "label": "new online or hybrid track",
+      "keywords": ["new online", "launching an online", "hybrid cohort", "now offered online"]
+    },
+    "new_training_director": {
+      "label": "new director of clinical training",
+      "keywords": ["welcomes new director of clinical training", "named director of clinical training", "appointed director of field education"]
+    },
+    "accreditation_cycle": {
+      "label": "accreditation self-study",
+      "keywords": ["self-study", "reaccreditation", "site visit scheduled"]
+    }
+  },
+  "screen": {"min_size": 50, "require_signal": true},
+  "research": {
+    "question": "Does this program say anything about simulation, telehealth training, or a shortage of placement sites? Return the verbatim sentence and the URL, or return nothing.",
+    "keywords": ["simulation", "simulated client", "telehealth", "placement sites", "practicum sites", "supervised hours"],
+    "online_keywords": ["online", "hybrid", "remote cohort"]
+  },
+  "buyer_titles": ["Director of Clinical Training", "Director of Field Education", "Program Director", "Department Chair"],
+  "rubric": [
+    {"name": "signal_present",  "field": "signal_type",      "test": "nonempty",           "points": 40, "why": "The trigger is the reason to write at all."},
+    {"name": "signal_recent",   "field": "signal_age_days",  "test": "lt",  "value": 60,  "points": 15, "why": "Signals decay. A nine-month-old posting is not a trigger."},
+    {"name": "online_track",    "field": "has_online_track", "test": "eq",  "value": "yes", "points": 15, "why": "Remote cohorts have the worst placement math."},
+    {"name": "large_program",   "field": "size",             "test": "gte", "value": 100, "points": 10, "why": "Deal-size proxy."},
+    {"name": "verified_buyer",  "field": "email_status",     "test": "eq",  "value": "verified", "points": 10, "why": "An unreachable perfect account is worth zero."},
+    {"name": "cited_interest",  "field": "research_quote",   "test": "nonempty",           "points": 10, "why": "They already said the word out loud."}
+  ],
+  "suppress": [
+    {"reason": "existing customer or open opportunity", "field": "crm_match",    "test": "nonempty"},
+    {"reason": "no verified email after waterfall",     "field": "email_status", "test": "ne", "value": "verified"}
+  ],
+  "tiers": {"A": 70, "B": 45},
+  "copy": {
+    "quote_line": "Your program page mentions {quote_topic}, which is usually a sign placement hours are getting tight.",
+    "signal_line": "I saw the {signal_label} at {account}, which usually means supervised hours are getting tight.",
+    "body": "Hi {first_name},\n\n{opening_line}\n\nWe help programs like yours give students supervised clinical practice without waiting on another site. Would a 15-minute look be useful this month?\n\n{sender}"
+  }
+}

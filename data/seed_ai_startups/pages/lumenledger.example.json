@@ -1,0 +1,12 @@
+[
+  {
+    "url": "https://lumenledger.example/blog/seed",
+    "date": "2026-11-10",
+    "text": "Lumen Ledger raised a $6M seed round led by Example Ventures."
+  },
+  {
+    "url": "https://lumenledger.example/blog/gtm",
+    "date": "2026-11-20",
+    "text": "Most of our pipeline today comes from design partners and referrals."
+  }
+]

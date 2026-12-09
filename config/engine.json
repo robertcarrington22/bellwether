@@ -1,0 +1,19 @@
+{
+  "budget": {
+    "actions": 500,
+    "data_credits": 100,
+    "usd_per_action": 0.0,
+    "usd_per_data_credit": 0.0,
+    "note": "Clay Free plan limits. Set the per-unit dollar values to your plan's effective rate to get cost per verified contact and cost per reply in dollars."
+  },
+  "waterfall": [
+    {"provider": "provider_a", "data_credits_on_hit": 1},
+    {"provider": "provider_b", "data_credits_on_hit": 2}
+  ],
+  "qa": {
+    "max_words": 25,
+    "banned_phrases": ["i came across", "i hope this finds you well", "loved what you're doing", "reaching out because", "quick question", "circle back"]
+  },
+  "today": "2026-12-08",
+  "sender": "Robert"
+}
