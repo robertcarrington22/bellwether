@@ -5,8 +5,8 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from bellwether import copywriter, enrich, measure, research, signals
-from bellwether.core import Ledger, normalize_domain, passes
+from bellwether import briefs, copywriter, enrich, measure, research, signals
+from bellwether.core import Ledger, load_json, normalize_domain, passes
 from bellwether.pipeline import run
 from bellwether.score import score
 
@@ -183,6 +183,44 @@ class EndToEnd(unittest.TestCase):
         tiers = {r["account"]: r["tier"] for r in res["rows"]}
         self.assertEqual(tiers["Lumen Ledger"], "A")
         self.assertEqual(tiers["Tessellate"], "suppressed")
+
+
+class Briefs(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.res = run("clinical_programs", out_dir=self.tmp)
+        self.by = {r["domain"]: r for r in self.res["rows"]}
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_one_brief_per_contacted_account_plus_index(self):
+        contacted = [r for r in self.res["rows"] if r["tier"] in ("A", "B")]
+        self.assertEqual(len(self.res["briefs"]), len(contacted))
+        index = (self.tmp / "briefs" / "index.md").read_text(encoding="utf-8")
+        for r in contacted:
+            self.assertIn(r["account"], index)
+        self.assertNotIn("Lakeshore", index)  # suppressed accounts get no brief
+
+    def test_brief_carries_receipts_and_score(self):
+        text = next(p for p in self.res["briefs"] if "northfield" in p.name).read_text(encoding="utf-8")
+        self.assertIn("https://northfield-state.example/jobs/4412", text)
+        self.assertIn("practicum sites", text)
+        self.assertIn("online_track | +15", text)
+        self.assertIn("confirmed at https://northfield-state.example/counseling", text)
+        self.assertIn("**Total** | **100**", text)
+
+    def test_dont_say_flags_what_research_could_not_confirm(self):
+        c = briefs.cautions(self.by["granite-u.example"], load_json(ROOT / "config/icp/clinical_programs.json"))
+        joined = " ".join(c)
+        self.assertIn("rejected", joined)                 # fabricated quote surfaced, not reused
+        self.assertIn("120 days old", joined)              # stale trigger
+        self.assertIn("No online or hybrid track", joined)
+
+    def test_clean_account_has_only_the_standing_rule(self):
+        icp = load_json(ROOT / "config/icp/clinical_programs.json")
+        self.assertEqual(briefs.cautions(self.by["northfield-state.example"], icp),
+                         ["Do not state any fact that is not linked in this brief."])
 
 
 if __name__ == "__main__":

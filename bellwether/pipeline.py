@@ -6,7 +6,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from . import copywriter, enrich, measure, research, signals
+from . import briefs, copywriter, enrich, measure, research, signals
 from .core import Ledger, load_json, normalize_domain, read_csv, write_csv
 from .score import TREATMENT, score
 
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ACCOUNT_COLS = [
     "account", "domain", "size", "crm_match",
     "signal_type", "signal_label", "signal_date", "signal_age_days", "signal_url",
-    "has_online_track", "research_quote", "research_url", "quote_topic", "citation_status",
+    "has_online_track", "online_url", "research_quote", "research_url", "quote_topic", "citation_status", "rejected_quote",
     "contact_name", "contact_title", "email", "email_status", "email_provider",
     "fit_score", "tier", "score_parts", "suppress_reason", "treatment",
     "opening_line", "copy_rung", "qa_flag",
@@ -115,6 +115,7 @@ def run(icp_name: str, data_dir: Path | None = None, out_dir: Path | None = None
     write_csv(out_dir / "worklist.csv", work,
               ["tier", "fit_score", "account", "contact_name", "contact_title", "email", "signal_label",
                "signal_url", "research_quote", "research_url", "opening_line", "copy_rung", "treatment", "email_body"])
+    brief_paths = briefs.write_all(rows, icp, eng, out_dir / "briefs")
     led = ledger.as_dict()
     (out_dir / "ledger.json").write_text(json.dumps(led, indent=2), encoding="utf-8")
 
@@ -123,7 +124,7 @@ def run(icp_name: str, data_dir: Path | None = None, out_dir: Path | None = None
         outcomes = {normalize_domain(o["domain"]): o for o in read_csv(outcomes_path)}
     report = build_report(icp, eng, rows, inp, led, outcomes)
     (out_dir / "report.md").write_text(report, encoding="utf-8")
-    return {"rows": rows, "ledger": led, "report": report, "out_dir": out_dir}
+    return {"rows": rows, "ledger": led, "report": report, "out_dir": out_dir, "briefs": brief_paths}
 
 
 def _pct(x):
@@ -159,6 +160,9 @@ def build_report(icp, eng, rows, inp, led, outcomes) -> str:
           "- Runs skipped by run conditions (Actions not spent): " +
           ", ".join(f"{k} {v}" for k, v in led["skipped_by_run_condition"].items()),
           f"- Rows blocked by budget cap: {led['blocked_by_budget']}",
+          "", "## Prospect briefs", "",
+          f"- One brief per Tier A and B account in `briefs/` (index: `briefs/index.md`): "
+          f"{sum(1 for r in rows if r['tier'] in ('A', 'B'))}",
           "", "## Did the score predict replies?", ""]
     if not outcomes:
         L += ["No outcomes recorded yet. Pass `--outcomes path.csv` (columns: domain, sent, replied, meeting) after sending."]

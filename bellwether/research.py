@@ -40,11 +40,14 @@ def extract(pages: list[dict], keywords: list[str]) -> dict:
     return {"research_quote": "", "research_url": "", "quote_topic": ""}
 
 
-def has_any(pages: list[dict], keywords: list[str]) -> str:
+def has_any(pages: list[dict], keywords: list[str]) -> tuple[str, str]:
+    """('yes', url of the first page that says so), ('no', ''), or ('', '') if the ICP does not ask."""
     if not keywords:
-        return ""
-    blob = " ".join(p.get("text", "").lower() for p in pages)
-    return "yes" if any(k in blob for k in keywords) else "no"
+        return "", ""
+    for p in pages:
+        if any(k in p.get("text", "").lower() for k in keywords):
+            return "yes", p.get("url", "")
+    return "no", ""
 
 
 def research(pages: list[dict], icp: dict, claimed: dict | None = None) -> dict:
@@ -57,7 +60,8 @@ def research(pages: list[dict], icp: dict, claimed: dict | None = None) -> dict:
     r.setdefault("quote_topic", "")
     ok = verify_citation(r.get("research_quote", ""), r.get("research_url", ""), pages)
     r["citation_status"] = "verified" if ok else ("rejected" if r.get("research_quote") else "empty")
+    r["rejected_quote"] = "" if ok else r.get("research_quote", "")
     if not ok:
         r["research_quote"], r["research_url"], r["quote_topic"] = "", "", ""
-    r["has_online_track"] = has_any(pages, icp["research"].get("online_keywords", []))
+    r["has_online_track"], r["online_url"] = has_any(pages, icp["research"].get("online_keywords", []))
     return r

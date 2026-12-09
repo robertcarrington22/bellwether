@@ -18,6 +18,7 @@ account.
 | 3. Research with citations | One prompt returns verdict, verbatim quote, and URL; a quote not found on the cited page is rejected | `bellwether/research.py` |
 | 4. Score transparently | Additive rubric over discrete fields, suppression guard first, A/B/C tiers, every point traceable | `bellwether/score.py` |
 | 5. Route and generate | AI writes one variable inside a hand-written template; fallback ladder and QA checks | `bellwether/copywriter.py` |
+| Briefs | One page per Tier A and B account: why now with the source link, the verified quote, who, why it scored what it scored, the suggested opening, and a "Don't say" list of what research could not confirm | `bellwether/briefs.py` |
 | 6. Measure | Reply rate by tier with 95% intervals, lift per rubric component, cost per reply | `bellwether/measure.py` |
 
 Full spec: [docs/SPEC.md](docs/SPEC.md).
@@ -29,12 +30,12 @@ Python 3.10+, no dependencies.
 ```bash
 python -m bellwether --icp clinical_programs     # graduate clinical training programs
 python -m bellwether --icp seed_ai_startups      # same engine, second ICP, no code changes
-python -m unittest discover tests                # 23 tests
+python -m unittest discover tests                # 27 tests
 ```
 
 Outputs land in `out/<icp>/`: `accounts.csv` (every column for every row), `worklist.csv` (Tier A
 and B with contact, receipts, and the drafted email), `ledger.json` (Actions and Data Credits by
-column), and `report.md`.
+column), `report.md`, and `briefs/` (one prospect brief per Tier A and B account, plus `index.md`).
 
 After sending, pass results back in to test the score:
 
@@ -60,6 +61,21 @@ Skipped by run conditions: contact_search 4, email_waterfall 5, opening_line 7
 The rejected citation is a deliberate test: the research export for one account quotes a sentence
 that is not on the page it cites. The engine blanks it, logs it, and falls back to the trigger for
 that account's opening line.
+
+## Prospect briefs
+
+Tier A gets a hand-written first touch, so the person writing it gets the account on one page.
+Each brief is built only from fields the engine already collected and verified, with no new
+research or AI calls:
+
+- **Why now:** the trigger, its date, and the page it came from
+- **In their words:** the verified quote and its URL, or a plain "nothing citable"
+- **Who:** contact, title, verified email, and which provider found it
+- **Why this score:** each point earned, why it counts, and what was not earned
+- **Suggested angle:** the opening line and which rung of the ladder produced it
+- **Don't say:** what the research could not confirm (a rejected quote, a stale trigger, no online
+  track, size below the mark), so the hand-written email does not claim it
+- **Draft:** the templated email, as a starting point
 
 ## Design decisions
 

@@ -1,6 +1,6 @@
 # Bellwether specification
 
-Version 1.1. This is the full build spec: what each stage does, every table and column, the run
+Version 1.2. This is the full build spec: what each stage does, every table and column, the run
 conditions, the scoring model, the copy rules, the sending policy, the budget math, and how the
 score gets tested. A Clay build follows it column for column; the Python package in
 `bellwether/` implements the same logic so it can be run, tested, and read without a Clay account.
@@ -104,6 +104,18 @@ QA on every line (`clay/formulas/qa_flag.js`): 25-word cap, banned phrases, and 
 that the line contains a fact from the row (the quote topic, the trigger, or the account name). A
 failed line drops a rung. A row whose line fails every rung moves to Tier C.
 
+### Prospect briefs
+
+Every Tier A and B account gets a one-page brief in `out/<icp>/briefs/`, plus `index.md` ranking them.
+Sections: why now (trigger, date, source URL), in their words (verified quote and URL), who (contact
+and verified email with provider), why this score (points earned with the rubric's reason, points not
+earned), suggested angle (opening line and ladder rung), don't say, and the draft email.
+
+"Don't say" is derived, not written: a rejected research quote, an empty research field, a trigger
+older than the recency mark, an unconfirmed online track, or size below the rubric threshold each
+produce a caution. Every brief ends with the standing rule: do not state any fact that is not linked
+in the brief. Briefs use only fields already collected; they cost no Actions.
+
 ### Stage 6. Measure and close the loop
 
 Outcomes (sent, bounced, replied, meeting) are joined back to the rows the score lives on. The
@@ -178,11 +190,12 @@ engine at seed to Series B AI startups hiring a first GTM lead without code chan
 
 ## 9. Acceptance tests
 
-`python -m unittest discover tests` (23 tests) covers: domain normalization, trigger receipts,
+`python -m unittest discover tests` (27 tests) covers: domain normalization, trigger receipts,
 citation verification (real quote passes, fabricated quote and wrong URL are rejected), waterfall
 stop and fall-through rules, Action and credit billing, budget cap, run conditions, rubric math and
 traceability, suppression guard precedence, the copy ladder, each QA check, Wilson intervals,
-component lift, and both ICPs end to end.
+component lift, both ICPs end to end, and prospect briefs (one per contacted account, receipts present,
+"Don't say" flags what research could not confirm).
 
 ## 10. Known limits
 
