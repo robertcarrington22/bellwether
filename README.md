@@ -102,7 +102,7 @@ clay/prompts/      the two Use AI prompts with their output fields
 clay/templates/    sequence copy by tier
 data/              synthetic sample inputs (scripts/make_sample_data.py rebuilds them)
 docs/SPEC.md       full specification
-tests/             23 unit and end-to-end tests
+tests/             27 unit and end-to-end tests
 ```
 
 ## Status
